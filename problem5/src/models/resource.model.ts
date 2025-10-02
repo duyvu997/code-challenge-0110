@@ -8,6 +8,19 @@ export type ResourceRow = {
   updated_at: string;
 };
 
+export type PaginatedResourcesResult = {
+  data: ResourceRow[];
+  pagination: {
+    total: number;
+    limit: number;
+    offset: number;
+    page: number;
+    totalPages: number;
+    hasNext: boolean;
+    hasPrev: boolean;
+  };
+};
+
 export const createResource = (name: string, description?: string) => {
   const now = new Date().toISOString();
   const stmt = db.prepare(
@@ -25,19 +38,50 @@ export const listResources = (
     limit?: number;
     offset?: number;
   } = {}
-) => {
+): PaginatedResourcesResult => {
   const { name, limit = 50, offset = 0 } = opts;
+
+  let totalCount: number;
+  if (name) {
+    const countStmt = db.prepare(
+      `SELECT COUNT(*) as count FROM resources WHERE name LIKE ?`
+    );
+    totalCount = (countStmt.get(`%${name}%`) as { count: number }).count;
+  } else {
+    const countStmt = db.prepare(`SELECT COUNT(*) as count FROM resources`);
+    totalCount = (countStmt.get() as { count: number }).count;
+  }
+
+  let data: ResourceRow[];
   if (name) {
     const stmt = db.prepare(
       `SELECT * FROM resources WHERE name LIKE ? ORDER BY id LIMIT ? OFFSET ?`
     );
-    return stmt.all(`%${name}%`, limit, offset) as ResourceRow[];
+    data = stmt.all(`%${name}%`, limit, offset) as ResourceRow[];
   } else {
     const stmt = db.prepare(
       `SELECT * FROM resources ORDER BY id LIMIT ? OFFSET ?`
     );
-    return stmt.all(limit, offset) as ResourceRow[];
+    data = stmt.all(limit, offset) as ResourceRow[];
   }
+
+  const page = Math.floor(offset / limit) + 1;
+  const totalPages = Math.ceil(totalCount / limit);
+  const hasNext = offset + limit < totalCount;
+  const hasPrev = offset > 0;
+
+  return {
+    data,
+    pagination: {
+      total: totalCount,
+      limit,
+      offset,
+      page,
+      totalPages,
+      hasNext,
+      hasPrev,
+    },
+  };
 };
 
 export const getResourceById = (id: number) => {

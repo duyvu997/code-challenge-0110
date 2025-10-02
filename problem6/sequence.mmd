@@ -1,0 +1,34 @@
+sequenceDiagram
+    participant U as User (Browser)
+    participant FE as Frontend App
+    participant BE as Backend API
+    participant C as Cache (Redis)
+    participant DB as Database
+    participant WS as WebSocket Stream
+
+    U->>FE: Perform Action
+    FE->>BE: POST /api/v1/users/{userId}/actions (actionType, JWT)
+    
+    Note over BE,C: Check cache first
+    BE->>C: GET user current score
+    alt Cache Hit
+        C-->>BE: Return cached score
+    else Cache Miss
+        BE->>DB: Query user score
+        DB-->>BE: Return score
+        BE->>C: SET user score (TTL: 5min)
+    end
+    
+    BE->>DB: Update user score (transaction)
+    DB-->>BE: New score saved
+    
+    Note over BE,C: Update cache and leaderboard
+    BE->>C: SET updated user score
+    BE->>C: UPDATE leaderboard cache (sorted set)
+    BE->>C: GET top 10 from leaderboard cache
+    C-->>BE: Return top 10 scores
+    
+    BE->>FE: Return { success, newScore }
+    BE->>WS: Broadcast leaderboard update (from cache)
+    WS-->>FE: Push updated top 10 scores
+    FE->>U: Re-render scoreboard live

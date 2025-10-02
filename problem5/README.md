@@ -28,6 +28,23 @@ npm run build
 npm start
 ```
 
+## Postman Collection (Import Guide)
+
+- Collection file: `problem5/api-docs.postman_collection.json`
+- Steps to import:
+  1. Start the server: `npm run dev` (listens on `http://localhost:3000`)
+  2. Open Postman and click `Import` (top-left)
+  3. Choose `File` and select `problem5/api-docs.postman_collection.json`
+  4. Click `Import` to add the collection to your workspace
+  5. (Optional) Create an Environment with variables:
+     - `baseUrl`: `http://localhost:3000`
+     - `resourceId`: for testing `GET/PUT/DELETE /resources/:id`
+  6. For requests requiring a body, switch to the `Body` tab and use `JSON` format
+  7. Send requests (e.g., `GET /resources`, `POST /resources`), verify responses
+
+- Auth:
+  - This sample API does not require auth. If you add auth later, configure it in the `Authorization` tab (e.g., Bearer Token) or via environment variables.
+
 ## API Endpoints
 
 - **GET** `/resources` - Get all resources
