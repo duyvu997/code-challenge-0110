@@ -11,36 +11,8 @@ import express from 'express';
 const router = express.Router();
 
 /**
- * @swagger
- * /resources:
- *   post:
- *     summary: Create a new resource
- *     description: Creates a new resource with the provided name and optional description
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             $ref: '#/components/schemas/CreateResourceRequest'
- *     responses:
- *       201:
- *         description: Resource created successfully
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Resource'
- *       400:
- *         description: Bad request - name is required
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *       500:
- *         description: Internal server error
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
+ * POST /resources
+ * body: { name: string, description?: string }
  */
 router.post('/', (req, res) => {
   const { name, description } = req.body;
@@ -59,44 +31,8 @@ router.post('/', (req, res) => {
 });
 
 /**
- * @swagger
- * /resources:
- *   get:
- *     summary: List resources
- *     description: Retrieves a list of resources with optional filtering and pagination
- *     parameters:
- *       - in: query
- *         name: name
- *         schema:
- *           type: string
- *         description: Filter resources by name (partial match)
- *       - in: query
- *         name: limit
- *         schema:
- *           type: integer
- *           minimum: 1
- *         description: Maximum number of resources to return
- *       - in: query
- *         name: offset
- *         schema:
- *           type: integer
- *           minimum: 0
- *         description: Number of resources to skip
- *     responses:
- *       200:
- *         description: List of resources
- *         content:
- *           application/json:
- *             schema:
- *               type: array
- *               items:
- *                 $ref: '#/components/schemas/Resource'
- *       500:
- *         description: Internal server error
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
+ * GET /resources
+ * query: ?name=...&limit=10&offset=0
  */
 router.get('/', (req, res) => {
   const { name, limit, offset } = req.query;
@@ -115,37 +51,7 @@ router.get('/', (req, res) => {
 });
 
 /**
- * @swagger
- * /resources/{id}:
- *   get:
- *     summary: Get a resource by ID
- *     description: Retrieves a specific resource by its ID
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
- *         description: The resource ID
- *     responses:
- *       200:
- *         description: Resource found
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Resource'
- *       400:
- *         description: Invalid ID format
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *       404:
- *         description: Resource not found
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
+ * GET /resources/:id
  */
 router.get('/:id', (req, res) => {
   const id = Number(req.params.id);
@@ -158,49 +64,8 @@ router.get('/:id', (req, res) => {
 });
 
 /**
- * @swagger
- * /resources/{id}:
- *   put:
- *     summary: Update a resource
- *     description: Updates an existing resource with new data
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
- *         description: The resource ID
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             $ref: '#/components/schemas/UpdateResourceRequest'
- *     responses:
- *       200:
- *         description: Resource updated successfully
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Resource'
- *       400:
- *         description: Invalid ID format
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *       404:
- *         description: Resource not found
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *       500:
- *         description: Internal server error
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
+ * PUT /resources/:id
+ * body: { name?: string, description?: string|null }
  */
 router.put('/:id', (req, res) => {
   const id = Number(req.params.id);
@@ -219,39 +84,7 @@ router.put('/:id', (req, res) => {
 });
 
 /**
- * @swagger
- * /resources/{id}:
- *   delete:
- *     summary: Delete a resource
- *     description: Deletes a resource by its ID
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
- *         description: The resource ID
- *     responses:
- *       204:
- *         description: Resource deleted successfully
- *       400:
- *         description: Invalid ID format
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *       404:
- *         description: Resource not found
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *       500:
- *         description: Internal server error
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
+ * DELETE /resources/:id
  */
 router.delete('/:id', (req, res) => {
   const id = Number(req.params.id);
